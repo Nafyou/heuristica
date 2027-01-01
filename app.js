@@ -24,7 +24,21 @@ q.oninput=sort.onchange=browse
 q.onkeydown=e=>{if(e.key==='Enter')$('#list a')?.click()}
 $('#mobile').onclick=()=>{side.classList.toggle('open');if(side.classList.contains('open'))q.focus()}
 $('#list').onclick=e=>{if(e.target.closest('a')){side.classList.remove('open');window.scrollTo(0,0)}}
+function unionBound(u, exponent){
+ const denominator=u**exponent
+ const tests=u*u
+ // Always round the percentage up: 33.33% is not an upper bound for 1/3.
+ const percent=Math.ceil(10000*tests/denominator)/100
+ const reason=exponent===2
+  ? 'The extra checks cancel the gain in precision. A 100% ceiling does not mean failure is certain.'
+  : 'One factor of U survives in the denominator. Doubling U halves the ceiling.'
+ return `<b>${tests} checks × 1/${denominator} each</b>
+ <p>Chance of at least one failure ≤ ${percent}%</p>
+ <div style="background:#598678;border-radius:6px"><div style="height:12px;border-radius:6px;background:#ffd398;width:${percent}%"></div></div>
+ <p>${reason} No independence assumption is needed.</p>`
+}
 function demo(id){
+ let exponent=3
  const controls={
  walls:['Move the test point',0,100,41,x=>{
  let hits=0
@@ -35,7 +49,7 @@ function demo(id){
  return `<svg role="img" aria-label="Intervals intersected by a moving test point" viewBox="0 0 520 120">${bars}<path d="M${10+x*5} 0v120" stroke="white" stroke-width="2"/></svg><b>${hits} exception${hits===1?'':'s'} · ${7-hits} safe</b>`
  }],
  loop:['Copies to subtract',0,6,1,n=>`<b>(3, −5, 2) − ${n}(1, −1, 0)</b><p>Result &nbsp; (${3-n}, ${n-5}, 2) &nbsp; · &nbsp; Total 0</p><b>${n===3?'Defect cleared. The total survived.':'First coordinate still '+(3-n)}</b>`],
- shifts:['Scale U',1,100,10,u=>`<b>${u*u} tests × 1/${u**3}</b><p>Combined failure probability ≤ ${+(100/u).toFixed(2)}%</p><div style="background:#598678;border-radius:6px"><div style="height:12px;border-radius:6px;background:#ffd398;width:${100/u}%"></div></div>`],
+ shifts:['Scale U',1,100,10,u=>unionBound(u,exponent)],
  cap:['Choose gain target R',1,14,4,r=>`<b>${r} ≤ gain ≤ 7</b><p>${r>7?'Impossible. Both bounds cannot hold.':'Still compatible. Can you force a contradiction?'}</p>Fixed cost C = 3 &nbsp; · &nbsp; Ceiling B = 2C + 1</p>`],
  rose:['Offset d',-4,4,2,d=>`<b>Limit A = ${10+2*d} &nbsp; · &nbsp; Limit B = 10</b><p>${d?'Incompatible limits. Make them agree.':'The calibration forces a zero offset.'}</p>`],
  sites:['Choose a setting',1,3,1,n=>`<b>A ${n<=2?'✓':'×'} &nbsp; B ${n>=2?'✓':'×'}</b><p>${n===2?'One witness works for both.':'Only one requirement holds here.'}</p>`],
@@ -47,6 +61,14 @@ function demo(id){
  $('#lab').innerHTML=`<div id="visual"></div><label class="controls" style="margin-top:18px" for="slider">${label}<output id="val"></output></label><input type="range" id="slider" min="${min}" max="${max}" value="${val}">`
  const s=$('#slider')
  s.oninput=()=>{$('#visual').innerHTML=draw(+s.value);$('#val').textContent=s.value}
+ if(id==='shifts'){
+  $('#lab').insertAdjacentHTML('afterbegin', `<label for="rate">Failure bound per check </label>
+   <select id="rate" style="background:#faf9f4;color:#133e34">
+    <option value="3">1/U³</option><option value="2">1/U²</option>
+   </select>`)
+  $('#visual').setAttribute('aria-live','polite')
+  $('#rate').onchange=e=>{exponent=Number(e.target.value);s.oninput()}
+ }
  s.oninput()
 }
 function show(){

@@ -85,3 +85,11 @@ python3 extract.py --mathlib /path/to/mathlib4-4.19.0/Mathlib
 For UI checks install Playwright with pip, run `python -m playwright install chromium`, then `python test.py`. Add entries in matching order in extract.py and notes.js, with a demo in app.js. Preserve the scope of the original lemma and document a failure condition.
 
 Lean excerpts are selected from [OpenAI math](https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/lean) and [constantterm/gln](https://github.com/constantterm/gln/tree/9924a353b78b2920c20fdf585ae0e302d6206451), both under [Apache 2.0](Apache-2.0.txt). The excerpts omit surrounding lines and are serialized for display. All explanatory labels and examples are editorial.
+
+## Try a reliability budget
+
+Open `index.html#shifts`. Imagine checking U² generated answers. At U = 10,
+a per-answer error bound of 1/U³ gives a 10% ceiling on any failure. Set
+the dropdown to 1/U² and double U: why does the ceiling stay at 100%?
+These are assumed bounds, not measured error rates. Percentages round up
+to preserve the guarantee, even when the checks are correlated.
